@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import signal
 import sqlite3
 import sys
 from datetime import date
@@ -190,6 +191,8 @@ def main(argv=None):
     s = sub.add_parser("followup", help="draft a follow-up email for one owner (never sends)")
     s.add_argument("owner")
     s.add_argument("--json", action="store_true", help="machine-readable draft for the Gmail MCP skill")
+    if hasattr(signal, "SIGPIPE"):  # `list | head`: exit quietly like other CLI tools (POSIX only)
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     args = p.parse_args(argv)
     db = connect(args.db)
     {"ingest": cmd_ingest, "list": cmd_list, "done": cmd_done, "followup": cmd_followup}[args.cmd](args, db, args.today)

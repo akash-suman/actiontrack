@@ -126,6 +126,14 @@ class Acceptance(unittest.TestCase):
         self.assertIn("prepare the renewal one-pager", draft["body"])
         self.assertIn("please confirm", draft["body"])
 
+    def test_ac10_pipe_closed_early(self):
+        import subprocess, sys
+        root = Path(__file__).resolve().parent.parent
+        r = subprocess.run(f'"{sys.executable}" -m actiontrack --db "{self.db}" list | head -1',
+                           shell=True, cwd=root, capture_output=True, text=True)
+        self.assertTrue(r.stdout.lstrip().startswith("ID"))
+        self.assertEqual(r.stderr, "")
+
     def test_unknown_done_id(self):
         self.assertEqual(run("done", "9999", db=self.db)[0], 1)
 

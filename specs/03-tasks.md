@@ -14,3 +14,4 @@ Phase 3 of SDD. Each task maps to spec requirements / acceptance criteria.
 - [x] T10 `people.json` roster from sample attendees
 - [x] T11 Tests for AC1–AC9
 - [x] T12 Accept `for <date>` as a due keyword (R1, AC5)
+- [x] T13 Exit quietly when stdout pipe closes early (R2, AC10)

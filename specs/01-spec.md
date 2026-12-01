@@ -47,6 +47,8 @@ are **not** action items (they are examples, cut items or quoted wishes).
   `OVERDUE` (red on a TTY).
 - `--owner` is a case-insensitive substring match on the owner (or the raw name for
   ambiguous items). `--due-before` is exclusive and drops items with no due date.
+- Output can be piped (`| head`, `| less`); closing the pipe early exits quietly,
+  with no traceback.
 
 ### R3 `actiontrack done <id>`
 Marks the item done. Unknown id → error, exit 1.
@@ -88,3 +90,4 @@ Sending email, recurring sync, editing notes, a UI, multi-year roll-over heurist
 - AC8 `list --status overdue` only returns open items due before today.
 - AC9 `followup Priya` fails as ambiguous; `followup "Priya Nair"` returns JSON
   addressed to her roster email containing her overdue items.
+- AC10 `actiontrack list | head -1` prints the header and nothing on stderr.
