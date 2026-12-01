@@ -81,6 +81,9 @@ class Acceptance(unittest.TestCase):
         for phrase, want in cases.items():
             self.assertEqual(str(resolve_date(phrase, ref)), want, phrase)
         self.assertIsNone(resolve_date("sometime soon", ref))
+        # 'for <date>' counts only when the rest is a date
+        self.assertEqual(self.rows("task='schedule cutover'")[0]["due"], "2026-10-10")
+        self.assertIsNone(self.rows("task='review the welcome email for accessibility'")[0]["due"])
 
     def test_ac6_same_first_name(self):
         amb = self.rows("task='sign off the cutover checklist'")[0]

@@ -110,7 +110,7 @@ def resolve_date(phrase, ref):
         return None
 
 
-DUE_KW = re.compile(r"(?:^|\s|[—–,;-])\s*(?:results\s+due|due|by|on|from)\s+", re.I)
+DUE_KW = re.compile(r"(?:^|\s|[—–,;-])\s*(?:results\s+due|due|by|on|from|for)\s+", re.I)
 
 
 def split_due(text, ref):

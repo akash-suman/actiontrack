@@ -34,7 +34,9 @@ are **not** action items (they are examples, cut items or quoted wishes).
   after the meeting), `next Tuesday` (that weekday in the following week),
   `tomorrow`, `EOD`/`today`, `EOD tomorrow`, `end of the week` (Friday),
   `end of next week` (Friday of next week), `end of month`, `mid-October` (15th).
-  Keywords: `by`, `due`, `on`, `from`, or a bare trailing `tomorrow`/`today`.
+  Keywords: `by`, `due`, `on`, `from`, `for`, or a bare trailing `tomorrow`/`today`.
+  A keyword only counts if everything after it is a date expression, so
+  `review the email for accessibility` gets no due date.
   Unresolvable phrases → no due date (text stays in the task).
 - Re-running ingest is idempotent: no duplicate rows, `done` status is never reopened.
 - Prints a summary: notes parsed, items new/updated, and every skipped file with a reason.
@@ -78,7 +80,8 @@ Sending email, recurring sync, editing notes, a UI, multi-year roll-over heurist
 - AC2 The Acme revised-quote item appears once and is `done`.
 - AC3 Items in code fences, HTML comments and block quotes are not stored.
 - AC4 `*`/`+`/nested bullets, table rows and `ACTION:` lines are stored.
-- AC5 Due phrases resolve as in R1 (unit table).
+- AC5 Due phrases resolve as in R1 (unit table); `schedule cutover for Saturday 10 Oct`
+  gets due 2026-10-10 and `review the welcome email for accessibility` gets none.
 - AC6 `Priya to sign off the cutover checklist` (both Priyas attended) is ambiguous;
   `Priya N. to notify customers` resolves to Priya Nair.
 - AC7 Ingest twice → same row count; `done` survives re-ingest.
