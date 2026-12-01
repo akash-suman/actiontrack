@@ -8,13 +8,17 @@ Every change follows **spec → plan → tasks → code → tests**:
 1. Update [specs/01-spec.md](specs/01-spec.md) first (requirement + edge case + acceptance criterion).
 2. Update [specs/02-plan.md](specs/02-plan.md) if the design changes.
 3. Add a task to [specs/03-tasks.md](specs/03-tasks.md) referencing the requirement / AC.
-4. Implement, then add or extend the matching `test_acN_*` in `tests/test_actiontrack.py`.
+4. Implement, then add or extend the matching test: acceptance criteria in
+   `tests/test_actiontrack.py`, edge cases in `tests/test_edge_cases.py`.
+5. `python3 tests/coverage_check.py` must stay at 100% lines and branches. Untested
+   code means either a missing test or dead code: delete dead code, don't test it.
 Do not add behaviour that is not in the spec. If code and spec disagree, the spec wins
 or gets updated in the same change.
 
 ## Commands
 ```bash
-python3 -m unittest -v                                  # all acceptance tests
+python3 -m unittest -v                                  # all tests
+python3 tests/coverage_check.py                         # tests + line/branch coverage, must be 100%
 python3 -m actiontrack ingest notes                     # parse sample notes
 python3 -m actiontrack list --status overdue
 python3 -m actiontrack --today 2026-10-15 list          # pin "today" for repeatable output

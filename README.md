@@ -15,6 +15,7 @@ In Claude Code, `/actiontrack-followup Priya Nair` creates the Gmail draft throu
 Gmail MCP connector. It never sends.
 
 - Python 3.10+, no dependencies. Tests: `python3 -m unittest -v`.
+- Coverage: `python3 tests/coverage_check.py` (Python 3.12+, stdlib only), 100% lines and branches.
 - Edit `people.json` with real addresses before drafting real email.
 - Design and acceptance criteria: [specs/](specs/) (spec-driven development).
 

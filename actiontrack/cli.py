@@ -18,13 +18,21 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS items(
 
 def load_roster():
     path = Path(os.environ.get("ACTIONTRACK_PEOPLE", ROOT / "people.json"))
-    return json.loads(path.read_text()) if path.exists() else {}
+    if not path.exists():
+        return {}
+    try:
+        return json.loads(path.read_text())
+    except json.JSONDecodeError as e:
+        sys.exit(f"error: {path} is not valid JSON: {e}")
 
 
 def connect(path):
-    db = sqlite3.connect(path)
+    try:
+        db = sqlite3.connect(path)
+        db.execute(SCHEMA)
+    except sqlite3.Error as e:
+        sys.exit(f"error: cannot open database {path}: {e}")
     db.row_factory = sqlite3.Row
-    db.execute(SCHEMA)
     return db
 
 
@@ -87,7 +95,7 @@ def cmd_list(args, db, today):
             continue
         if args.status == "open" and st == "done" or args.status and args.status != "open" and st != args.status:
             continue
-        if args.due_before and not (r["due"] and r["due"] < args.due_before):
+        if args.due_before and not (r["due"] and r["due"] < args.due_before.isoformat()):
             continue
         out.append((r["id"], st, r["due"] or "-", who, r["task"], r["source"]))
     if not out:
@@ -172,7 +180,7 @@ def cmd_followup(args, db, today):
 
 def iso_date(v):
     try:
-        return date.fromisoformat(v).isoformat()
+        return date.fromisoformat(v)
     except ValueError:
         raise argparse.ArgumentTypeError(f"expected YYYY-MM-DD, got {v!r}")
 
@@ -180,7 +188,7 @@ def iso_date(v):
 def main(argv=None):
     p = argparse.ArgumentParser(prog="actiontrack", description="Track action items from meeting notes.")
     p.add_argument("--db", default=os.environ.get("ACTIONTRACK_DB", "actiontrack.db"))
-    p.add_argument("--today", type=date.fromisoformat, default=date.today(),
+    p.add_argument("--today", type=iso_date, default=date.today(),
                    help="override today's date (YYYY-MM-DD) for overdue checks")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("ingest", help="parse every .md note in a folder")

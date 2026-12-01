@@ -37,7 +37,9 @@ are **not** action items (they are examples, cut items or quoted wishes).
   Keywords: `by`, `due`, `on`, `from`, `for`, or a bare trailing `tomorrow`/`today`.
   A keyword only counts if everything after it is a date expression, so
   `review the email for accessibility` gets no due date.
-  Unresolvable phrases → no due date (text stays in the task).
+  Unresolvable phrases → no due date (text stays in the task). Impossible dates
+  (`31 Feb`) count as unresolvable. A day-month with no year that would land more
+  than 60 days before the meeting rolls into next year (`5 Jan` in a December meeting).
 - Re-running ingest is idempotent: no duplicate rows, `done` status is never reopened.
 - Prints a summary: notes parsed, items new/updated, and every skipped file with a reason.
 
@@ -74,6 +76,13 @@ Marks the item done. Unknown id → error, exit 1.
 | E4 | Two people with same first name (Priya Nair / Priya Shah, Rahul Mehta / Rahul Verma) | Resolve using initial (`Priya N.`) and meeting attendees. If still >1 candidate → owner marked ambiguous (`Priya?`), shown with candidates, included in each candidate's follow-up as "please confirm". |
 | E5 | Malformed note (empty, binary/undecodable, no header, missing or unparseable date) | Skipped and reported with reason; ingest continues and exits 0. |
 | E6 | Multiple owners (`Anita & Rahul to …`) | One item per owner. |
+| E7 | Note saved with a UTF-8 BOM, or with Windows line endings | Parsed normally. |
+| E8 | Quoted front-matter values (`date: "2026-09-16"`) | Quotes are stripped. |
+| E9 | Unterminated front matter, date with no year, impossible date (`2026-02-30`) | Malformed (E5). |
+| E10 | A `*.md` entry that can't be read (e.g. a directory named `x.md`) | Reported as unreadable and skipped. |
+| E11 | Owner name not among attendees or roster | Kept as written; listed, but `followup` can't address it. |
+| E12 | `people.json` missing / invalid JSON | Missing → `followup` reports the name isn't in the roster. Invalid → clear error, exit 1. |
+| E13 | Database file can't be opened, bad `--today` value | Clear error, exit 1/2, no traceback. |
 
 ## Out of scope
 Sending email, recurring sync, editing notes, a UI, multi-year roll-over heuristics.
@@ -95,3 +104,6 @@ Sending email, recurring sync, editing notes, a UI, multi-year roll-over heurist
 - AC10 `actiontrack list | head -1` prints the header and nothing on stderr.
 - AC11 `followup "Priya N."` and `followup "priya s"` resolve to Priya Nair and
   Priya Shah; `followup "Priya X"` fails as not found.
+- AC12 Edge cases E7–E13 each have a test.
+- AC13 The suite reaches 100% line and branch coverage of `actiontrack/`
+  (`python3 tests/coverage_check.py`, Python 3.12+, standard library only).

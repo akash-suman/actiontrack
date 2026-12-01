@@ -16,3 +16,5 @@ Phase 3 of SDD. Each task maps to spec requirements / acceptance criteria.
 - [x] T12 Accept `for <date>` as a due keyword (R1, AC5)
 - [x] T13 Exit quietly when stdout pipe closes early (R2, AC10)
 - [x] T14 `followup` accepts initials / last-name prefix (R4, AC11)
+- [x] T15 Robustness fixes E7–E13 (BOM, quoted front matter, unreadable entries, bad roster/db/--today)
+- [x] T16 Stdlib line+branch coverage checker; tests to 100% (AC12, AC13)

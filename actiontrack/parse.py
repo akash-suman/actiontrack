@@ -76,7 +76,7 @@ def _abs_date(s, ref=None):
     else:
         return None
     d = date(year, _month(m["m"]), int(m["d"]))
-    if not m["y"] and ref and d < ref - timedelta(days=60):  # 'by 5 Jan' in a December meeting
+    if not m["y"] and d < ref - timedelta(days=60):  # ref is set: no year + no ref returned above  # 'by 5 Jan' in a December meeting
         d = d.replace(year=year + 1)
     return d
 
@@ -177,7 +177,7 @@ def parse_note(path, raw: bytes, roster=()):
     if not raw.strip():
         raise MalformedNote("empty file")
     try:
-        text = raw.decode("utf-8")
+        text = raw.decode("utf-8-sig")  # tolerate a BOM from Windows editors
     except UnicodeDecodeError:
         raise MalformedNote("not valid UTF-8 text (binary?)")
     lines = text.splitlines()
@@ -190,7 +190,7 @@ def parse_note(path, raw: bytes, roster=()):
         for l in lines[1:end]:
             if ":" in l:
                 k, v = l.split(":", 1)
-                meta[k.strip().lower()] = v.strip()
+                meta[k.strip().lower()] = v.strip().strip("\"'")
         body_start = end + 1
     else:
         for l in lines[:10]:
@@ -224,8 +224,6 @@ def parse_note(path, raw: bytes, roster=()):
         if in_comment or s.startswith("<!--"):
             in_comment = "-->" not in s
             continue
-        if s.startswith(">"):
-            continue
         if s.startswith("|"):
             cells = [c.strip() for c in s.strip("|").split("|")]
             low = [c.lower() for c in cells]
@@ -237,6 +235,7 @@ def parse_note(path, raw: bytes, roster=()):
                 note.items += build_items(text, False, d, attendees, roster)
             continue
         table_cols = None
+        # Block quotes ('> - [ ] ...') never match below: items must start with a bullet or ACTION:.
         if m := CHECKBOX.match(line):
             note.items += build_items(m[2], m[1] != " ", d, attendees, roster)
         elif m := re.match(r"ACTION:\s*(.+)", s):
