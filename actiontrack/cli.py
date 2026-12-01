@@ -116,10 +116,13 @@ def cmd_done(args, db, today):
 
 
 def resolve_person(name, roster):
+    """Full name, unique first name, or first name + last-name prefix ('Priya N.')."""
     exact = [n for n in roster if n.lower() == name.lower()]
     if exact:
         return exact[0]
-    cands = [n for n in roster if n.split()[0].lower() == name.lower()]
+    first, *rest = name.replace(".", "").lower().split() or [""]
+    cands = [n for n in roster if n.split()[0].lower() == first
+             and (not rest or n.split()[-1].lower().startswith(rest[-1]))]
     if len(cands) == 1:
         return cands[0]
     if cands:

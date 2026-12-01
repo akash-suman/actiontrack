@@ -126,6 +126,14 @@ class Acceptance(unittest.TestCase):
         self.assertIn("prepare the renewal one-pager", draft["body"])
         self.assertIn("please confirm", draft["body"])
 
+    def test_ac11_followup_initials(self):
+        for name, email in (("Priya N.", "priya.nair"), ("priya s", "priya.shah"),
+                            ("Rahul Ve", "rahul.verma"), ("Sam O", "sam.okafor")):
+            code, out = run("followup", name, "--json", db=self.db)
+            self.assertEqual(code, 0, name)
+            self.assertEqual(json.loads(out)["to"], f"{email}@example.com", name)
+        self.assertIn("not in people.json", run("followup", "Priya X", db=self.db)[1])
+
     def test_ac10_pipe_closed_early(self):
         import subprocess, sys
         root = Path(__file__).resolve().parent.parent

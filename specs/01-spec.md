@@ -54,8 +54,10 @@ are **not** action items (they are examples, cut items or quoted wishes).
 Marks the item done. Unknown id → error, exit 1.
 
 ### R4 `actiontrack followup <owner>`
-- Resolves `<owner>` to one person in the roster (`people.json`): full name, or a
-  first name only if unique. Ambiguous → error listing candidates, exit 1.
+- Resolves `<owner>` to one person in the roster (`people.json`), case-insensitive:
+  full name; first name if unique; or first name + start of the last name, the same
+  way notes write it (`Priya N`, `Priya N.`, `priya sh`). Ambiguous → error listing
+  candidates, exit 1. No match → error, exit 1.
 - Builds one email covering the person's overdue and open items, plus a
   "please confirm" section for items whose owner was ambiguous but could be them.
 - Prints the draft (`--json` for `{to, subject, body, item_ids}`).
@@ -91,3 +93,5 @@ Sending email, recurring sync, editing notes, a UI, multi-year roll-over heurist
 - AC9 `followup Priya` fails as ambiguous; `followup "Priya Nair"` returns JSON
   addressed to her roster email containing her overdue items.
 - AC10 `actiontrack list | head -1` prints the header and nothing on stderr.
+- AC11 `followup "Priya N."` and `followup "priya s"` resolve to Priya Nair and
+  Priya Shah; `followup "Priya X"` fails as not found.
