@@ -1,0 +1,11 @@
+[project]
+name = "actiontrack"
+version = "0.1.0"
+description = "Track action items from markdown meeting notes and draft follow-up emails"
+requires-python = ">=3.10"
+
+[project.scripts]
+actiontrack = "actiontrack.cli:main"
+
+[tool.setuptools]
+packages = ["actiontrack"]
