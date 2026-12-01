@@ -166,6 +166,13 @@ def cmd_followup(args, db, today):
         print(f"To: {draft['to']}\nSubject: {draft['subject']}\n\n{draft['body']}")
 
 
+def iso_date(v):
+    try:
+        return date.fromisoformat(v).isoformat()
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected YYYY-MM-DD, got {v!r}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="actiontrack", description="Track action items from meeting notes.")
     p.add_argument("--db", default=os.environ.get("ACTIONTRACK_DB", "actiontrack.db"))
@@ -177,7 +184,7 @@ def main(argv=None):
     s = sub.add_parser("list", help="show action items")
     s.add_argument("--owner")
     s.add_argument("--status", choices=["open", "done", "overdue"])
-    s.add_argument("--due-before", type=lambda v: date.fromisoformat(v).isoformat())
+    s.add_argument("--due-before", type=iso_date)
     s = sub.add_parser("done", help="mark an item done")
     s.add_argument("id", type=int)
     s = sub.add_parser("followup", help="draft a follow-up email for one owner (never sends)")
